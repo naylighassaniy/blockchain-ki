@@ -1,0 +1,35 @@
+[
+  {
+    "id": "CERT-2026-UI01A9",
+    "recipientName": "Aisyah Putri Ramadhani",
+    "recipientId": "2106701842",
+    "programName": "Sertifikasi Keamanan Siber & Kriptografi Terapan",
+    "issuer": "Fakultas Ilmu Komputer — Universitas Indonesia",
+    "issueDate": "2026-08-17",
+    "fileName": "sertifikat-aisyah-kriptografi.pdf",
+    "fileHash": "59367261b72bc7bff44965be75dfc2c112dfa1f4cb3046595c8a2cdd4357211b",
+    "createdAt": "2026-08-17T09:15:00.000Z"
+  },
+  {
+    "id": "CERT-2026-ITB2B4",
+    "recipientName": "Budi Santoso Pratama",
+    "recipientId": "13521094",
+    "programName": "Arsitektur Blockchain & Sistem Terdistribusi",
+    "issuer": "Sekolah Teknik Elektro dan Informatika — ITB",
+    "issueDate": "2026-09-04",
+    "fileName": "sertifikat-budi-blockchain.pdf",
+    "fileHash": "eff94e23e7089d37f7122301a4a936a6f2bb02c6b6d0bcd56440b38347e98d63",
+    "createdAt": "2026-09-04T13:40:00.000Z"
+  },
+  {
+    "id": "CERT-2026-UGM3C7",
+    "recipientName": "Dimas Mahendra Wijaya",
+    "recipientId": "22/493812/PA/21205",
+    "programName": "Rekayasa Perangkat Lunak & Integritas Data Digital",
+    "issuer": "Departemen Ilmu Komputer dan Elektronika — UGM",
+    "issueDate": "2026-10-12",
+    "fileName": null,
+    "fileHash": null,
+    "createdAt": "2026-10-12T10:25:00.000Z"
+  }
+]
