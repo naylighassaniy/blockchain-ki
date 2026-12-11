@@ -12,17 +12,10 @@ const DIFFICULTY = 3;
 const TARGET_PREFIX = '0'.repeat(DIFFICULTY);
 const GENESIS_PREV_HASH = '0'.repeat(64);
 
-/**
- * Compute SHA-256 hex digest of a string.
- */
 function sha256(input) {
   return crypto.createHash('sha256').update(String(input)).digest('hex');
 }
 
-/**
- * Compute canonical SHA-256 hash of an off-chain certificate record.
- * Uses deterministic key order so hash verification is always consistent.
- */
 function computeCertificateHash(cert) {
   const canonicalPayload = {
     id: cert.id || '',
@@ -37,9 +30,6 @@ function computeCertificateHash(cert) {
   return sha256(JSON.stringify(canonicalPayload));
 }
 
-/**
- * Compute SHA-256 hash of a block from its core immutable fields.
- */
 function calculateBlockHash(block) {
   const payload = [
     block.index,
@@ -52,9 +42,6 @@ function calculateBlockHash(block) {
   return sha256(payload);
 }
 
-/**
- * Mine a block with Proof of Work (hash must start with TARGET_PREFIX).
- */
 function mineBlock({ index, timestamp, certificateId, dataHash, previousHash }) {
   const startTime = process.hrtime.bigint();
   let nonce = 0;
@@ -93,9 +80,6 @@ function mineBlock({ index, timestamp, certificateId, dataHash, previousHash }) 
   };
 }
 
-/**
- * Ensure /data directory exists.
- */
 function ensureDataDir() {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -134,9 +118,6 @@ function saveBlocks(blocks) {
   writeJsonFile(BLOCKS_FILE, blocks);
 }
 
-/**
- * Create Genesis Block #0.
- */
 function createGenesisBlock() {
   const timestamp = new Date().toISOString();
   const { block } = mineBlock({
@@ -149,18 +130,12 @@ function createGenesisBlock() {
   return block;
 }
 
-/**
- * Generate a readable unique certificate ID (e.g. CERT-2026-A8F3C2).
- */
 function generateCertificateId() {
   const year = new Date().getFullYear();
   const randomHex = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `CERT-${year}-${randomHex}`;
 }
 
-/**
- * Issue a new certificate: save off-chain record and mine on-chain block.
- */
 function issueCertificate(payload, customId = null, customTimestamp = null) {
   const certificates = getCertificates();
   let blocks = getBlocks();
@@ -209,11 +184,6 @@ function issueCertificate(payload, customId = null, customTimestamp = null) {
   };
 }
 
-/**
- * Validate the entire blockchain ledger.
- * Detects both Avalanche Effect (hash mismatch on tampered block)
- * and Cascading Effect (broken previousHash linkage on downstream blocks).
- */
 function validateChain(blocksInput = null) {
   const blocks = blocksInput || getBlocks();
   if (!blocks || blocks.length === 0) {
@@ -280,9 +250,6 @@ function validateChain(blocksInput = null) {
   };
 }
 
-/**
- * Verify a certificate by ID against Off-Chain storage and On-Chain ledger.
- */
 function verifyCertificateById(certId) {
   const normalizedId = String(certId || '').trim().toUpperCase();
   const certificates = getCertificates();
@@ -338,7 +305,7 @@ function verifyCertificateById(certId) {
   } else if (!offChainMatchesOnChain) {
     status = 'TAMPERED_OFFCHAIN';
     message =
-      'TERINDIKASI MANIPULASI OFF-CHAIN! Data sertifikat di database telah diubah sehingga hash SHA-256 tidak lagi cocok dengan catatan abadi di Blockchain.';
+      'TERINDIKASI MANIPULASI OFF-CHAIN! Data sertifikat di database telah diubah sehingga hash SHA-256 tidak lagi cocok dengan catatan di Blockchain.';
   }
 
   return {
@@ -359,9 +326,6 @@ function verifyCertificateById(certId) {
   };
 }
 
-/**
- * Verify a certificate by client-computed SHA-256 fileHash.
- */
 function verifyCertificateByFileHash(fileHash, fileName = null) {
   const normalizedHash = String(fileHash || '').trim().toLowerCase();
   const certificates = getCertificates();
@@ -389,9 +353,6 @@ function verifyCertificateByFileHash(fileHash, fileName = null) {
   };
 }
 
-/**
- * Demo simulation: tamper off-chain certificate recipientName without touching blocks.json.
- */
 function tamperOffChain(certId) {
   const normalizedId = String(certId || '').trim().toUpperCase();
   const certificates = getCertificates();
@@ -423,9 +384,6 @@ function tamperOffChain(certId) {
   };
 }
 
-/**
- * Demo simulation: tamper dataHash of a specific block without re-mining.
- */
 function tamperBlock(blockIndex) {
   const idx = Number(blockIndex);
   const blocks = getBlocks();
@@ -456,9 +414,6 @@ function tamperBlock(blockIndex) {
   };
 }
 
-/**
- * Reset storage and seed 3 realistic Indonesian certificates with mined blocks.
- */
 function resetAndSeed() {
   ensureDataDir();
   const genesis = createGenesisBlock();
@@ -514,9 +469,6 @@ function resetAndSeed() {
   };
 }
 
-/**
- * Initialize storage on startup: auto-seed if /data is empty or missing.
- */
 function initializeStorage() {
   ensureDataDir();
   const certs = getCertificates();

@@ -13,8 +13,6 @@ const state = {
   lastVerified: null,
 };
 
-// ==================== UTILITIES ====================
-
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -70,10 +68,10 @@ function showToast(message, type = 'info') {
   const toast = document.createElement('div');
 
   const styleMap = {
-    success: 'border-emerald-400/45 bg-emerald-950/85 text-emerald-100',
-    error: 'border-rose-400/50 bg-rose-950/90 text-rose-100',
-    warn: 'border-amber-400/45 bg-amber-950/85 text-amber-100',
-    info: 'border-sky-400/45 bg-slate-900/90 text-sky-100',
+    success: 'border-emerald-300 bg-emerald-50/95 text-emerald-900',
+    error: 'border-rose-300 bg-rose-50/95 text-rose-900',
+    warn: 'border-amber-300 bg-amber-50/95 text-amber-900',
+    info: 'border-blue-300 bg-white/95 text-slate-800',
   };
 
   const iconMap = {
@@ -83,7 +81,7 @@ function showToast(message, type = 'info') {
     info: 'info',
   };
 
-  toast.className = `pointer-events-auto glass-card rounded-xl px-4 py-3 border text-xs font-medium flex items-start gap-2.5 shadow-2xl transition-all duration-300 ${
+  toast.className = `pointer-events-auto rounded-xl px-4 py-3 border text-xs font-medium flex items-start gap-2.5 shadow-lg transition-all duration-300 ${
     styleMap[type] || styleMap.info
   }`;
   toast.innerHTML = `
@@ -106,8 +104,6 @@ function refreshIcons() {
     window.lucide.createIcons();
   }
 }
-
-// ==================== NAVIGATION ====================
 
 function switchTab(tabName) {
   state.activeTab = tabName;
@@ -137,23 +133,21 @@ function updateGlobalChainIndicators(isChainValid, brokenCount = 0) {
   const mobileBadge = document.getElementById('mobile-chain-badge');
 
   if (isChainValid) {
-    sidebarDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]';
-    sidebarLabel.className = 'text-sm font-bold text-emerald-300';
+    sidebarDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+    sidebarLabel.className = 'text-sm font-bold text-emerald-700';
     sidebarLabel.textContent = 'Rantai Blok Utuh & Valid';
 
     mobileBadge.className = 'lg:hidden px-2.5 py-1 rounded-full text-xs font-semibold badge-valid flex items-center gap-1.5';
-    mobileBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Valid</span>';
+    mobileBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Valid</span>';
   } else {
-    sidebarDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_12px_#f43f5e] animate-pulse';
-    sidebarLabel.className = 'text-sm font-bold text-rose-300';
+    sidebarDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+    sidebarLabel.className = 'text-sm font-bold text-rose-700';
     sidebarLabel.textContent = `Rantai Rusak (${brokenCount} Blok)`;
 
     mobileBadge.className = 'lg:hidden px-2.5 py-1 rounded-full text-xs font-semibold badge-danger flex items-center gap-1.5';
-    mobileBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span><span>Rusak</span>';
+    mobileBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-600"></span><span>Rusak</span>';
   }
 }
-
-// ==================== VIEW 1: DASHBOARD ====================
 
 async function loadOverview() {
   const { ok, data } = await apiFetch('/api/overview');
@@ -175,17 +169,17 @@ async function loadOverview() {
   const chainIconWrap = document.getElementById('kpi-chain-icon-wrap');
 
   if (data.isChainValid) {
-    chainBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold badge-valid';
+    chainBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold badge-valid';
     chainBadge.textContent = 'VALID & UTUH';
     chainSub.textContent = 'Seluruh tautan SHA-256 terverifikasi';
-    chainIconWrap.className = 'w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300';
-    chainIconWrap.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5"></i>';
+    chainIconWrap.className = 'w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700';
+    chainIconWrap.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i>';
   } else {
-    chainBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold badge-danger';
+    chainBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold badge-danger';
     chainBadge.textContent = 'RANTAI RUSAK';
     chainSub.textContent = `${data.brokenBlockCount} blok terdampak mulai Blok #${data.firstBrokenIndex}`;
-    chainIconWrap.className = 'w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300';
-    chainIconWrap.innerHTML = '<i data-lucide="shield-alert" class="w-5 h-5"></i>';
+    chainIconWrap.className = 'w-9 h-9 rounded-xl bg-rose-100 flex items-center justify-center text-rose-700';
+    chainIconWrap.innerHTML = '<i data-lucide="shield-alert" class="w-4 h-4"></i>';
   }
 
   updateGlobalChainIndicators(data.isChainValid, data.brokenBlockCount);
@@ -195,9 +189,9 @@ async function loadOverview() {
   if (!data.isChainValid || data.tamperedCertCount > 0) {
     alertBanner.classList.remove('hidden');
     if (!data.isChainValid) {
-      alertText.textContent = `Ledger On-Chain rusak pada ${data.brokenBlockCount} blok (dimulai dari Blok #${data.firstBrokenIndex}). Efek Avalanche & Cascading aktif.`;
+      alertText.textContent = `Ledger On-Chain rusak pada ${data.brokenBlockCount} blok (dimulai dari Blok #${data.firstBrokenIndex}).`;
     } else {
-      alertText.textContent = `Terdeteksi ${data.tamperedCertCount} sertifikat dengan manipulasi data Off-Chain yang tidak cocok dengan hash di Blockchain.`;
+      alertText.textContent = `Terdeteksi ${data.tamperedCertCount} sertifikat dengan perubahan data Off-Chain yang tidak cocok dengan Blockchain.`;
     }
   } else {
     alertBanner.classList.add('hidden');
@@ -222,7 +216,7 @@ function renderDashboardTable(certs) {
   if (!certs || certs.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="6" class="py-10 px-5 text-center text-slate-400 text-sm">
+        <td colspan="6" class="py-10 px-5 text-center text-slate-500 text-sm">
           Belum ada sertifikat diterbitkan.
         </td>
       </tr>
@@ -233,20 +227,20 @@ function renderDashboardTable(certs) {
   tbody.innerHTML = certs
     .map(
       (cert) => `
-      <tr class="hover:bg-sky-500/5 transition-colors">
+      <tr class="hover:bg-blue-50/70 transition-colors">
         <td class="py-4 px-5 align-top">
-          <p class="font-mono-code text-xs font-bold text-sky-300">${escapeHtml(cert.id)}</p>
-          <p class="font-mono-code text-[11px] text-slate-400 mt-0.5">Blok #${cert.blockIndex ?? '-'}</p>
+          <p class="font-mono-code text-xs font-bold text-blue-700">${escapeHtml(cert.id)}</p>
+          <p class="font-mono-code text-[11px] text-slate-500 mt-0.5">Blok #${cert.blockIndex ?? '-'}</p>
         </td>
         <td class="py-4 px-5 align-top">
-          <p class="font-bold text-sky-50">${escapeHtml(cert.recipientName)}</p>
-          <p class="font-mono-code text-xs text-slate-400 mt-0.5">NIM: ${escapeHtml(cert.recipientId)}</p>
+          <p class="font-bold text-slate-900">${escapeHtml(cert.recipientName)}</p>
+          <p class="font-mono-code text-xs text-slate-500 mt-0.5">NIM: ${escapeHtml(cert.recipientId)}</p>
         </td>
         <td class="py-4 px-5 align-top max-w-xs">
-          <p class="font-medium text-sky-100 leading-snug">${escapeHtml(cert.programName)}</p>
-          <p class="text-xs text-slate-400 mt-0.5 truncate">${escapeHtml(cert.issuer)}</p>
+          <p class="font-medium text-slate-800 leading-snug">${escapeHtml(cert.programName)}</p>
+          <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(cert.issuer)}</p>
         </td>
-        <td class="py-4 px-5 align-top whitespace-nowrap text-xs text-slate-300">
+        <td class="py-4 px-5 align-top whitespace-nowrap text-xs text-slate-600">
           ${escapeHtml(formatIndonesianDate(cert.issueDate))}
         </td>
         <td class="py-4 px-5 align-top whitespace-nowrap">
@@ -260,7 +254,7 @@ function renderDashboardTable(certs) {
               data-id="${escapeHtml(cert.id)}"
               class="btn-glass px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"
             >
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-cyan-300"></i>
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-blue-600"></i>
               <span>Verifikasi</span>
             </button>
             <button
@@ -269,7 +263,7 @@ function renderDashboardTable(certs) {
               data-id="${escapeHtml(cert.id)}"
               class="btn-glass px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"
             >
-              <i data-lucide="eye" class="w-3.5 h-3.5 text-sky-300"></i>
+              <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-600"></i>
               <span>Lihat Sertifikat</span>
             </button>
           </div>
@@ -279,8 +273,6 @@ function renderDashboardTable(certs) {
     )
     .join('');
 }
-
-// ==================== VIEW 2: TERBITKAN SERTIFIKAT ====================
 
 function setupIssueView() {
   const dateInput = document.getElementById('input-issue-date');
@@ -300,7 +292,7 @@ function setupIssueView() {
       document.getElementById('issue-file-name').textContent = file.name;
       document.getElementById('issue-file-hash').textContent = hash;
       document.getElementById('issue-file-preview').classList.remove('hidden');
-      showToast(`Hash SHA-256 berkas "${file.name}" berhasil dihitung di browser.`, 'info');
+      showToast(`Hash SHA-256 berkas "${file.name}" berhasil dihitung.`, 'info');
     } catch (err) {
       showToast('Gagal menghitung hash SHA-256 berkas.', 'error');
     }
@@ -360,7 +352,6 @@ function setupIssueView() {
     submitBtn.disabled = true;
     miningBox.classList.remove('hidden');
 
-    // Brief visual beat so the PoW mining indicator is clearly perceptible
     const [response] = await Promise.all([
       apiFetch('/api/certificates', {
         method: 'POST',
@@ -390,7 +381,7 @@ function setupIssueView() {
     document.getElementById('result-data-hash').textContent = block.dataHash;
     document.getElementById('result-block-hash').textContent = block.hash;
 
-    showToast(`Sertifikat ${certificate.id} berhasil diterbitkan & ditambang di Blok #${block.index} (Nonce: ${nonce}).`, 'success');
+    showToast(`Sertifikat ${certificate.id} berhasil diterbitkan di Blok #${block.index}.`, 'success');
     loadOverview();
     refreshIcons();
   });
@@ -406,8 +397,6 @@ function setupIssueView() {
   });
 }
 
-// ==================== VIEW 3: VERIFIKASI PUBLIK ====================
-
 async function loadQuickVerifyIds() {
   const { ok, data } = await apiFetch('/api/certificates');
   if (!ok) return;
@@ -421,7 +410,7 @@ async function loadQuickVerifyIds() {
       <button
         type="button"
         data-quick-id="${escapeHtml(c.id)}"
-        class="font-mono-code text-[11px] px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/25 border border-sky-400/25 text-sky-200 transition-colors"
+        class="font-mono-code text-[11px] px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 transition-colors"
       >
         ${escapeHtml(c.id)}
       </button>
@@ -470,36 +459,36 @@ function renderVerificationResult(result) {
   const certDetails = document.getElementById('verify-cert-details');
 
   if (result.status === 'VALID') {
-    banner.className = 'glass-card rounded-2xl p-6 border-emerald-400/50 bg-emerald-950/30';
-    iconBox.className = 'w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 flex items-center justify-center shrink-0';
-    iconBox.innerHTML = '<i data-lucide="shield-check" class="w-8 h-8"></i>';
-    badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase badge-valid';
+    banner.className = 'glass-card rounded-2xl p-6 border-emerald-300 bg-emerald-50/80';
+    iconBox.className = 'w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0';
+    iconBox.innerHTML = '<i data-lucide="shield-check" class="w-6 h-6"></i>';
+    badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase badge-valid';
     badge.textContent = 'STATUS: VALID';
-    title.className = 'text-xl sm:text-2xl font-extrabold mt-2 text-emerald-200';
+    title.className = 'text-xl font-extrabold mt-2 text-emerald-900';
     title.textContent = 'COCOK (ASLI & UTUH)';
   } else if (result.status === 'TAMPERED_OFFCHAIN') {
-    banner.className = 'glass-card rounded-2xl p-6 border-rose-500/60 bg-rose-950/40';
-    iconBox.className = 'w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-400/50 text-rose-300 flex items-center justify-center shrink-0';
-    iconBox.innerHTML = '<i data-lucide="shield-x" class="w-8 h-8"></i>';
-    badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase badge-danger';
+    banner.className = 'glass-card rounded-2xl p-6 border-rose-300 bg-rose-50/85';
+    iconBox.className = 'w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0';
+    iconBox.innerHTML = '<i data-lucide="shield-x" class="w-6 h-6"></i>';
+    badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase badge-danger';
     badge.textContent = 'STATUS: MANIPULASI OFF-CHAIN';
-    title.className = 'text-xl sm:text-2xl font-extrabold mt-2 text-rose-200';
+    title.className = 'text-xl font-extrabold mt-2 text-rose-900';
     title.textContent = 'TIDAK COCOK (TERINDIKASI MANIPULASI)';
   } else if (result.status === 'CHAIN_BROKEN') {
-    banner.className = 'glass-card rounded-2xl p-6 border-rose-500/60 bg-rose-950/40';
-    iconBox.className = 'w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-400/50 text-rose-300 flex items-center justify-center shrink-0';
-    iconBox.innerHTML = '<i data-lucide="unlink" class="w-8 h-8"></i>';
-    badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase badge-danger';
+    banner.className = 'glass-card rounded-2xl p-6 border-rose-300 bg-rose-50/85';
+    iconBox.className = 'w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0';
+    iconBox.innerHTML = '<i data-lucide="unlink" class="w-6 h-6"></i>';
+    badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase badge-danger';
     badge.textContent = 'STATUS: RANTAI BLOCKCHAIN RUSAK';
-    title.className = 'text-xl sm:text-2xl font-extrabold mt-2 text-rose-200';
+    title.className = 'text-xl font-extrabold mt-2 text-rose-900';
     title.textContent = 'TIDAK COCOK (TERINDIKASI MANIPULASI)';
   } else {
-    banner.className = 'glass-card rounded-2xl p-6 border-amber-400/50 bg-amber-950/30';
-    iconBox.className = 'w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/45 text-amber-300 flex items-center justify-center shrink-0';
-    iconBox.innerHTML = '<i data-lucide="search-x" class="w-8 h-8"></i>';
-    badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase badge-warn';
+    banner.className = 'glass-card rounded-2xl p-6 border-amber-300 bg-amber-50/85';
+    iconBox.className = 'w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
+    iconBox.innerHTML = '<i data-lucide="search-x" class="w-6 h-6"></i>';
+    badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase badge-warn';
     badge.textContent = 'TIDAK DITEMUKAN';
-    title.className = 'text-xl sm:text-2xl font-extrabold mt-2 text-amber-200';
+    title.className = 'text-xl font-extrabold mt-2 text-amber-900';
     title.textContent = 'Sertifikat Tidak Terdaftar';
   }
 
@@ -523,11 +512,11 @@ function renderVerificationResult(result) {
     onEl.textContent = result.onChainHash || '-';
 
     if (result.offChainMatchesOnChain) {
-      offEl.className = 'font-mono-code text-xs break-all leading-relaxed text-emerald-300';
-      onEl.className = 'font-mono-code text-xs break-all leading-relaxed text-emerald-300';
+      offEl.className = 'font-mono-code text-xs break-all leading-relaxed text-emerald-700 font-medium';
+      onEl.className = 'font-mono-code text-xs break-all leading-relaxed text-emerald-700 font-medium';
     } else {
-      offEl.className = 'font-mono-code text-xs break-all leading-relaxed text-rose-300';
-      onEl.className = 'font-mono-code text-xs break-all leading-relaxed text-amber-300';
+      offEl.className = 'font-mono-code text-xs break-all leading-relaxed text-rose-700 font-medium';
+      onEl.className = 'font-mono-code text-xs break-all leading-relaxed text-amber-800 font-medium';
     }
 
     document.getElementById('vd-id').textContent = result.certificate.id;
@@ -593,8 +582,6 @@ function navigateAndVerify(certId) {
   runVerifyById(certId);
 }
 
-// ==================== VIEW 4: BLOCKCHAIN EXPLORER ====================
-
 async function loadExplorer() {
   const [blocksRes, certsRes] = await Promise.all([
     apiFetch('/api/blocks'),
@@ -612,17 +599,15 @@ async function loadExplorer() {
 
   updateGlobalChainIndicators(blocksRes.data.isChainValid, blocksRes.data.brokenBlockCount);
 
-  // Explorer header status pill
   const statusPill = document.getElementById('explorer-status-pill');
   if (blocksRes.data.isChainValid) {
     statusPill.className = 'px-4 py-2 rounded-xl text-xs font-bold badge-valid flex items-center gap-2 self-start md:self-auto';
-    statusPill.innerHTML = '<i data-lucide="shield-check" class="w-4 h-4"></i><span>Seluruh Rantai Valid (' + blocks.length + ' Blok)</span>';
+    statusPill.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4"></i><span>Seluruh Rantai Valid (${blocks.length} Blok)</span>`;
   } else {
     statusPill.className = 'px-4 py-2 rounded-xl text-xs font-bold badge-danger flex items-center gap-2 self-start md:self-auto';
     statusPill.innerHTML = `<i data-lucide="shield-alert" class="w-4 h-4"></i><span>Rantai Rusak (${blocksRes.data.brokenBlockCount} Blok Terdampak)</span>`;
   }
 
-  // Populate tamper selects
   const certSelect = document.getElementById('select-tamper-cert');
   certSelect.innerHTML = certs
     .map(
@@ -647,7 +632,7 @@ async function loadExplorer() {
 function renderBlockchainList(blocks) {
   const list = document.getElementById('explorer-chain-list');
   if (!blocks || blocks.length === 0) {
-    list.innerHTML = '<div class="glass-card rounded-2xl p-8 text-center text-slate-400">Belum ada blok di ledger.</div>';
+    list.innerHTML = '<div class="glass-card rounded-2xl p-8 text-center text-slate-500">Belum ada blok di ledger.</div>';
     return;
   }
 
@@ -659,8 +644,8 @@ function renderBlockchainList(blocks) {
         block.certificateSummary && !block.certificateSummary.offChainMatchesOnChain;
 
       const cardBorderClass = validBlock
-        ? 'border-sky-400/30'
-        : 'border-rose-500/65 bg-rose-950/25 shadow-[0_0_28px_-6px_rgba(244,63,94,0.45)]';
+        ? 'border-blue-200'
+        : 'border-rose-300 bg-rose-50/75';
 
       const connectorHtml =
         idx > 0
@@ -697,24 +682,24 @@ function renderBlockchainList(blocks) {
       return `
         ${connectorHtml}
         <article class="glass-card rounded-2xl p-5 sm:p-6 ${cardBorderClass}">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sky-300/15">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-blue-200/70">
             <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-xl flex items-center justify-center font-mono-code font-bold text-sm ${
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center font-mono-code font-bold text-sm ${
                 validBlock
-                  ? 'bg-blue-500/20 border border-sky-400/40 text-sky-200'
-                  : 'bg-rose-500/25 border border-rose-400/50 text-rose-200'
+                  ? 'bg-blue-100 text-blue-800'
+                  : 'bg-rose-100 text-rose-800'
               }">
                 #${block.index}
               </div>
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h4 class="font-bold text-sky-50 text-base">
+                  <h4 class="font-bold text-slate-900 text-base">
                     Blok #${block.index}
                   </h4>
-                  <span class="font-mono-code text-xs text-cyan-300">${escapeHtml(block.certificateId)}</span>
+                  <span class="font-mono-code text-xs text-blue-700 font-medium">${escapeHtml(block.certificateId)}</span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">
-                  ${escapeHtml(formatDateTime(block.timestamp))} • Nonce: <span class="font-mono-code text-sky-200 font-semibold">${block.nonce}</span>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  ${escapeHtml(formatDateTime(block.timestamp))} • Nonce: <span class="font-mono-code text-slate-800 font-semibold">${block.nonce}</span>
                 </p>
               </div>
             </div>
@@ -726,18 +711,18 @@ function renderBlockchainList(blocks) {
           ${
             block.certificateSummary
               ? `
-            <div class="mt-3.5 px-3.5 py-2.5 rounded-xl bg-slate-950/40 border border-sky-300/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="mt-3.5 px-3.5 py-2.5 rounded-xl bg-blue-50/75 border border-blue-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
-                <span class="text-slate-400">Penerima:</span>
-                <span class="font-semibold text-sky-100 ml-1">${escapeHtml(block.certificateSummary.recipientName)}</span>
-                <span class="text-slate-500 mx-1.5">•</span>
-                <span class="text-slate-300">${escapeHtml(block.certificateSummary.programName)}</span>
+                <span class="text-slate-500">Penerima:</span>
+                <span class="font-semibold text-slate-900 ml-1">${escapeHtml(block.certificateSummary.recipientName)}</span>
+                <span class="text-slate-400 mx-1.5">•</span>
+                <span class="text-slate-700">${escapeHtml(block.certificateSummary.programName)}</span>
               </div>
               <button
                 type="button"
                 data-action="quick-verify"
                 data-id="${escapeHtml(block.certificateId)}"
-                class="text-cyan-300 hover:text-cyan-200 font-semibold inline-flex items-center gap-1"
+                class="text-blue-700 hover:text-blue-800 font-semibold inline-flex items-center gap-1"
               >
                 <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
                 <span>Verifikasi</span>
@@ -748,37 +733,37 @@ function renderBlockchainList(blocks) {
           }
 
           <div class="mt-4 grid grid-cols-1 gap-2.5 text-xs">
-            <div class="p-3 rounded-xl bg-slate-950/50 border border-sky-300/15">
-              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Previous Hash</span>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Previous Hash</span>
               <p class="font-mono-code text-[11px] break-all mt-1 ${
-                block.isPrevHashValid ? 'text-slate-300' : 'text-rose-300 font-semibold'
+                block.isPrevHashValid ? 'text-slate-700' : 'text-rose-700 font-semibold'
               }">${escapeHtml(block.previousHash)}</p>
             </div>
 
-            <div class="p-3 rounded-xl bg-slate-950/50 border border-sky-300/15">
-              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Data Hash (On-Chain Payload)</span>
-              <p class="font-mono-code text-[11px] break-all mt-1 text-sky-300">${escapeHtml(block.dataHash)}</p>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Data Hash (On-Chain Payload)</span>
+              <p class="font-mono-code text-[11px] break-all mt-1 text-blue-800">${escapeHtml(block.dataHash)}</p>
             </div>
 
-            <div class="p-3 rounded-xl bg-slate-950/50 border ${
-              block.isHashValid ? 'border-emerald-400/25' : 'border-rose-500/45'
+            <div class="p-3 rounded-xl border ${
+              block.isHashValid ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/70 border-rose-300'
             }">
               <div class="flex items-center justify-between">
-                <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Block Hash (Tersimpan)</span>
-                <span class="font-mono-code text-[10px] ${
-                  block.isHashValid ? 'text-emerald-300' : 'text-rose-300'
+                <span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Block Hash (Tersimpan)</span>
+                <span class="font-mono-code text-[10px] font-semibold ${
+                  block.isHashValid ? 'text-emerald-700' : 'text-rose-700'
                 }">${block.isHashValid ? 'PoW Terverifikasi' : 'TIDAK COCOK'}</span>
               </div>
               <p class="font-mono-code text-[11px] break-all mt-1 ${
-                block.isHashValid ? 'text-emerald-300' : 'text-rose-300'
+                block.isHashValid ? 'text-emerald-800' : 'text-rose-800'
               }">${escapeHtml(block.hash)}</p>
 
               ${
                 !block.isHashValid
                   ? `
-                <div class="mt-2.5 pt-2.5 border-t border-rose-500/30">
-                  <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Hash Hasil Hitung Ulang (Avalanche Effect):</span>
-                  <p class="font-mono-code text-[11px] break-all mt-1 text-amber-200">${escapeHtml(block.recalculatedHash)}</p>
+                <div class="mt-2.5 pt-2.5 border-t border-rose-200">
+                  <span class="text-[11px] uppercase tracking-wider text-amber-800 font-bold">Hash Hasil Hitung Ulang (Avalanche Effect):</span>
+                  <p class="font-mono-code text-[11px] break-all mt-1 text-amber-900">${escapeHtml(block.recalculatedHash)}</p>
                 </div>
               `
                   : ''
@@ -832,8 +817,6 @@ function setupExplorerActions() {
   });
 }
 
-// ==================== CERTIFICATE MODAL ====================
-
 function openCertificateModal(certificate, block) {
   document.getElementById('cert-modal-id').textContent = certificate.id;
   document.getElementById('cert-modal-name').textContent = certificate.recipientName;
@@ -870,15 +853,11 @@ function setupModal() {
   });
 }
 
-// ==================== GLOBAL EVENT DELEGATION & INIT ====================
-
 document.addEventListener('DOMContentLoaded', () => {
-  // Sidebar navigation
   document.querySelectorAll('.nav-item').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  // In-page navigation buttons
   document.body.addEventListener('click', async (e) => {
     const gotoBtn = e.target.closest('[data-goto]');
     if (gotoBtn) {
@@ -907,7 +886,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('sidebar-refresh-btn').addEventListener('click', async () => {
     await loadOverview();
     if (state.activeTab === 'explorer') await loadExplorer();
-    showToast('Ledger Blockchain berhasil disinkronkan.', 'info');
+    showToast('Data ledger diperbarui.', 'info');
   });
 
   document.getElementById('dash-refresh-btn').addEventListener('click', async () => {

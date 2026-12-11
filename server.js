@@ -108,7 +108,6 @@ function serveStaticFile(reqPath, res) {
 
   fs.stat(resolvedPath, (err, stats) => {
     if (err || !stats.isFile()) {
-      // SPA fallback for unknown non-API routes
       const indexPath = path.join(PUBLIC_DIR, 'index.html');
       fs.readFile(indexPath, (idxErr, content) => {
         if (idxErr) {
@@ -140,7 +139,6 @@ async function handleApiRequest(req, res, pathname) {
   const method = req.method.toUpperCase();
 
   try {
-    // GET /api/overview
     if (method === 'GET' && pathname === '/api/overview') {
       const chainReport = blockchain.validateChain();
       const enriched = enrichCertificates();
@@ -159,7 +157,6 @@ async function handleApiRequest(req, res, pathname) {
       });
     }
 
-    // GET /api/certificates
     if (method === 'GET' && pathname === '/api/certificates') {
       const enriched = enrichCertificates();
       return sendJson(res, 200, {
@@ -168,7 +165,6 @@ async function handleApiRequest(req, res, pathname) {
       });
     }
 
-    // POST /api/certificates
     if (method === 'POST' && pathname === '/api/certificates') {
       const body = await readRequestBody(req);
       const requiredFields = [
@@ -200,7 +196,6 @@ async function handleApiRequest(req, res, pathname) {
       });
     }
 
-    // POST /api/verify/file
     if (method === 'POST' && pathname === '/api/verify/file') {
       const body = await readRequestBody(req);
       if (!body.fileHash || !/^[a-fA-F0-9]{64}$/.test(String(body.fileHash).trim())) {
@@ -212,7 +207,6 @@ async function handleApiRequest(req, res, pathname) {
       return sendJson(res, result.found ? 200 : 404, result);
     }
 
-    // GET /api/verify/:id
     if (method === 'GET' && pathname.startsWith('/api/verify/')) {
       const certId = decodeURIComponent(pathname.slice('/api/verify/'.length));
       if (!certId) {
@@ -222,7 +216,6 @@ async function handleApiRequest(req, res, pathname) {
       return sendJson(res, result.found ? 200 : 404, result);
     }
 
-    // GET /api/blocks
     if (method === 'GET' && pathname === '/api/blocks') {
       const chainReport = blockchain.validateChain();
       const certs = blockchain.getCertificates();
@@ -255,21 +248,18 @@ async function handleApiRequest(req, res, pathname) {
       });
     }
 
-    // POST /api/demo/tamper-offchain/:id
     if (method === 'POST' && pathname.startsWith('/api/demo/tamper-offchain/')) {
       const certId = decodeURIComponent(pathname.slice('/api/demo/tamper-offchain/'.length));
       const result = blockchain.tamperOffChain(certId);
       return sendJson(res, result.ok ? 200 : 404, result);
     }
 
-    // POST /api/demo/tamper-block/:index
     if (method === 'POST' && pathname.startsWith('/api/demo/tamper-block/')) {
       const indexStr = decodeURIComponent(pathname.slice('/api/demo/tamper-block/'.length));
       const result = blockchain.tamperBlock(indexStr);
       return sendJson(res, result.ok ? 200 : 404, result);
     }
 
-    // POST /api/demo/reset
     if (method === 'POST' && pathname === '/api/demo/reset') {
       const seeded = blockchain.resetAndSeed();
       return sendJson(res, 200, {
@@ -293,7 +283,6 @@ async function handleApiRequest(req, res, pathname) {
   }
 }
 
-// Initialize data & auto-seed on first run
 const seededOnBoot = blockchain.initializeStorage();
 if (seededOnBoot) {
   console.log(
@@ -315,5 +304,4 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   console.log(`[VeriChain] Server berjalan di http://localhost:${PORT}`);
-  console.log(`[VeriChain] Mode: Zero-Dependency Pure Node.js | PoW Difficulty: ${blockchain.DIFFICULTY} ("${blockchain.TARGET_PREFIX}")`);
 });
